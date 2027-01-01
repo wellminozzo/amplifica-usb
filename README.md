@@ -1,8 +1,17 @@
-# Amplifica 2.0
+# Amplifica 2.1
 
 [**Baixar Amplifica para Windows x64**](https://github.com/wellminozzo/amplifica-usb/releases/latest/download/Amplifica-win-x64.exe) · [Notas da versão](https://github.com/wellminozzo/amplifica-usb/releases/latest)
 
 Controle de ganho de 0 a +18 dB com limitador de picos. O executável inclui o .NET e dispensa instalação. Feche a versão anterior antes de abrir. O arquivo não tem assinatura digital.
+
+## Preferências automáticas da versão 2.1
+
+Escolha a saída, a ponte, o modo de reprodução e o ganho na janela. O Amplifica salva cada alteração automaticamente para o usuário atual do Windows. Ao reabrir, confira o ganho e clique em **Ativar amplificação** ou **Reproduzir**. A reprodução não começa sozinha.
+
+- **Trocar de saída** zera o ganho para evitar um salto de volume. Ajuste o ganho depois de selecionar o destino.
+- **Saída desconectada** faz o programa sugerir outra saída com 0 dB. Se a ponte salva estiver indisponível, reconecte o dispositivo e clique em **Atualizar** ou escolha outra ponte.
+- **Atualização da versão 2.0** exige escolher as preferências uma vez, pois a versão anterior não gravava essas escolhas.
+- **Para restaurar os padrões**, feche o Amplifica, abra `%LOCALAPPDATA%\Amplifica` no Explorador de Arquivos e renomeie `preferencias.json` para `preferencias.bak`. O programa criará um novo arquivo quando você alterar uma opção.
 
 ## Escolher a saída na janela
 
@@ -29,7 +38,7 @@ Escolha **Arquivo local**, selecione a saída, clique em **Escolher arquivo** e 
 
 ## Como alterar a saída no código
 
-Use este tutorial para abrir o programa com uma saída pré-selecionada. A janela ainda permite trocar a seleção.
+Este tutorial opcional define os padrões da primeira abertura. As escolhas salvas pela interface têm prioridade sobre os valores do código. Para testar novos padrões, renomeie o arquivo de preferências conforme descrito acima.
 
 1. Instale o SDK do .NET 9 no Windows. Baixe o código pelo botão **Code > Download ZIP** no GitHub, extraia e abra o PowerShell na pasta que contém `Amplifica.csproj`.
 2. Liste os nomes e identificadores de reprodução disponíveis no seu PC.

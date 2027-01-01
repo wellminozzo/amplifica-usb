@@ -12,9 +12,14 @@ class MainForm : Form
     Boost? Dsp => bridge?.Dsp ?? player?.Dsp;
     string? path;
     bool SystemMode => mode.SelectedIndex == 0;
-    public MainForm()
+    readonly string arquivo;
+    Ajustes ajustes;
+    bool carregando, avisou;
+    public MainForm(string? caminho = null)
     {
-        Text = "Amplifica  2.0"; Font = new Font("Segoe UI", 10);
+        arquivo = caminho ?? Ajustes.Caminho;
+        ajustes = Ajustes.Ler(arquivo);
+        Text = "Amplifica  2.1"; Font = new Font("Segoe UI", 10);
         ClientSize = new(500, 500); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(24, 29, 39); ForeColor = Color.White;
         void Add(Control c, int y, int h, int x = 22, int w = 456) { c.SetBounds(x, y, w, h); Controls.Add(c); }
@@ -30,10 +35,19 @@ class MainForm : Form
         var reset = new Button { Text = "Zerar" }; Add(reset, 360, 44, 338, 140);
         foreach (var b in new[] { refresh, browse, reset }) b.FlatStyle = FlatStyle.Flat;
         hint.ForeColor = Color.LightGray; Add(hint, 418, 79);
-        slider.ValueChanged += (_, _) => UpdateGain(); reset.Click += (_, _) => slider.Value = 0;
+        slider.ValueChanged += (_, _) => { UpdateGain(); Salvar(); }; reset.Click += (_, _) => slider.Value = 0;
         refresh.Click += (_, _) => Reload();
-        target.SelectedIndexChanged += (_, _) => { slider.Value = 0; Sources(); };
-        mode.SelectedIndexChanged += (_, _) => { slider.Value = 0; Idle(); };
+        target.SelectedIndexChanged += (_, _) =>
+        {
+            if (carregando) return;
+            carregando = true;
+            slider.Value = 0;
+            Sources();
+            carregando = false;
+            Salvar();
+        };
+        source.SelectedIndexChanged += (_, _) => Salvar();
+        mode.SelectedIndexChanged += (_, _) => { Idle(); Salvar(); };
         browse.Click += (_, _) =>
         {
             using var dialog = new OpenFileDialog { Filter = "Áudio|*.wav;*.mp3;*.wma;*.m4a;*.flac;*.aac|Todos|*.*" };
@@ -71,20 +85,43 @@ class MainForm : Form
             }
             catch (Exception ex) { Stop(); MessageBox.Show(ex.Message, Text); }
         };
-        Reload(); mode.SelectedIndex = target.Items.Count > 1 ? 0 : 1; UpdateGain();
+        Reload();
+        UpdateGain();
+    }
+    void Salvar()
+    {
+        if (carregando || target.SelectedItem is not Endpoint destino) return;
+        ajustes = new(destino.Id, (source.SelectedItem as Endpoint)?.Id ?? ajustes.Ponte,
+            slider.Value, !SystemMode);
+        try { ajustes.Salvar(arquivo); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (!avisou) MessageBox.Show("Não foi possível salvar as preferências. " + ex.Message, Text);
+            avisou = true;
+        }
     }
     void Reload()
     {
         var (items, current) = Endpoint.Get();
-        target.Items.Clear(); target.Items.AddRange(items);
-        if (items.Length > 0) target.SelectedItem = Preferencias.Encontrar(items, Preferencias.Saida) ?? items.FirstOrDefault(x => x.Id == current) ?? items[0];
+        carregando = true;
+        target.Items.Clear();
+        target.Items.AddRange(items);
+        var saved = items.FirstOrDefault(x => x.Id == ajustes.Saida);
+        target.SelectedItem = saved ?? Preferencias.Encontrar(items, Preferencias.Saida)
+            ?? items.FirstOrDefault(x => x.Id == current) ?? items.FirstOrDefault();
         Sources();
+        mode.SelectedIndex = (ajustes.Arquivo ?? (items.Length < 2)) ? 1 : 0;
+        slider.Value = saved == null ? 0 : ajustes.Ganho;
+        carregando = false;
+        if (saved == null && ajustes.Saida != null) status.Text = "Saída salva ausente. Confira a seleção.";
+        else if (SystemMode && ajustes.Ponte != null && source.SelectedItem == null)
+            status.Text = "Ponte salva indisponível. Selecione outra ou atualize.";
     }
     void Sources()
     {
         source.Items.Clear();
         foreach (Endpoint item in target.Items) if (!item.Equals(target.SelectedItem)) source.Items.Add(item);
-        source.SelectedItem = Preferencias.Encontrar(source.Items.Cast<Endpoint>(), Preferencias.Ponte);
+        source.SelectedItem = Preferencias.Encontrar(source.Items.Cast<Endpoint>(), ajustes.Ponte ?? Preferencias.Ponte);
     }
     void UpdateGain() { float gain = MathF.Pow(10, slider.Value / 20f); if (Dsp != null) Dsp.Target = gain; value.Text = $"+{slider.Value} dB    {gain:F1}×"; }
     void LockControls(bool locked) { foreach (Control c in new Control[] { refresh, browse, target, source, mode }) c.Enabled = !locked; }
@@ -103,4 +140,5 @@ class MainForm : Form
         finally { bridge = null; player = null; Idle(); }
     }
 }
+
 
