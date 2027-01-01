@@ -2,11 +2,19 @@
 
 Aplicativo para Windows que aumenta o volume de gravações baixas nas caixas conectadas à **USB PnP Audio Device**. O controle vai de 0 a +18 dB e inclui um limitador de picos.
 
+## Baixar para Windows x64
+
+**[Baixar Amplifica USB (.exe, 50,6 MB)](https://github.com/wellminozzo/amplifica-usb/releases/latest/download/Amplifica-USB-win-x64.exe)**
+
+Salve e abra o arquivo. O .NET já está incluído. Não é preciso instalar o SDK nem compilar. O executável não tem assinatura digital.
+
+Requer uma saída USB PnP Audio Device e uma saída digital S/PDIF disponível. Consulte as [notas da versão](https://github.com/wellminozzo/amplifica-usb/releases/latest) para verificar o SHA-256.
+
 ## Como usar
 
 1. Deixe a porta digital **S/PDIF** livre. Enquanto o ganho estiver ativo, qualquer equipamento ligado a ela também poderá reproduzir o áudio.
 2. Em **Configurações > Sistema > Som**, selecione **Alto-falantes (USB PnP Audio Device)** como saída padrão. Mantenha a saída digital S/PDIF habilitada.
-3. Abra **Amplifica USB** pelo atalho da área de trabalho ou execute `app\Amplifica.exe`. Se você acabou de clonar o projeto, compile primeiro.
+3. Abra `Amplifica-USB-win-x64.exe` ou, se compilou o projeto, `app\Amplifica.exe`.
 4. Clique em **Ativar amplificação**. Reproduza algo e suba o controle aos poucos, começando em **+3 dB**.
 5. Use **Zerar** para voltar a 0 dB mantendo o processamento ativo. Clique em **Desligar** ou feche a janela para restaurar a saída USB.
 
